@@ -272,14 +272,14 @@ Fiecare interogare este măsurată cu `EXPLAIN (ANALYZE, BUFFERS)`, rulată de d
 
 | Interogarea | Plan înainte | Plan după | Timp înainte | Timp după | Îmbunătățire |
 |---|---|---|---|---|---|
-| **Q1** „Rezervările mele” (rezervările unui client, cu suma plătită și opțiunile) | citire secvențială a tabelelor mari | `Bitmap Index Scan` pe `idx_rentals_user_id`, apoi `Index Scan` pe `idx_payments_rental_id` pentru fiecare rezervare (`loops=10`) | 71,0 ms | 0,44 ms | de ~160 de ori |
+| **Q1** „Rezervările mele” (rezervările unui client, cu suma plătită și opțiunile) | `Parallel Seq Scan on rentals` (aproape toate cele 200.000 de rânduri verificate) și, pentru fiecare dintre cele 10 rezervări, `Seq Scan on payments` (250.000 de rânduri citite de fiecare dată; `loops=10`) | `Bitmap Index Scan` pe `idx_rentals_user_id`, apoi `Index Scan` pe `idx_payments_rental_id` pentru fiecare rezervare (`loops=10`) | 71,0 ms | 0,44 ms | de ~160 de ori |
 | **Q2** Autentificare (căutare după `lower(email)`) | `Seq Scan on users`, 20.001 rânduri respinse de filtru | `Index Scan` pe `idx_users_email_lower` | 4,41 ms | 0,035 ms | de ~126 de ori |
 | **Q3** Catalog (mașini libere într-o perioadă, pe categorie) | `Bitmap Index Scan` pe `rentals_car_id_daterange_excl` | același | 13,9 ms | 13,8 ms | neschimbat |
 | **Q4** Raport (încasări pe metodă de plată, într-o săptămână) | `Parallel Seq Scan on payments` (~124.000 de rânduri respinse de filtru) | `Bitmap Index Scan` pe `idx_payments_data_plata` (2.912 rânduri citite) | 6,9 ms | 1,46 ms | de ~4,8 ori |
 
 **Observații:**
 
-- **Q1:** subinterogarea care calculează suma plătită se execută pentru fiecare rezervare a clientului. Fără index pe `payments(rental_id)`, fiecare execuție citește tabelul de 250.000 de rânduri; cu index, o citire directă.
+- **Q1:** subinterogarea care calculează suma plătită se execută pentru fiecare rezervare a clientului. Fără index pe `payments(rental_id)`, fiecare execuție citește tot tabelul de 250.000 de rânduri (~6,6 ms de fiecare dată, adică aproximativ 66 din cele 71 ms ale interogării); cu index, este o citire directă. Indexul pe `rentals(user_id)` înlocuiește citirea celor 200.000 de rezervări cu o căutare directă a celor 10 ale clientului.
 - **Q2:** indexul unic existent pe `email` este construit pe valoarea coloanei, nu pe `lower(email)`, așa că nu poate fi folosit. Indexul pe expresie rezolvă problema și interzice, în plus, două conturi care diferă doar prin litere mari/mici.
 - **Q3:** nu are nevoie de un index nou. Constrângerea `EXCLUDE` care interzice rezervările suprapuse creează automat un index GiST pe (mașină, perioadă), iar catalogul îl folosește deja. Cei ~14 ms vin din numărul mare de rezervări care se suprapun cu perioada aleasă (aproximativ 1.600).
 - **Q4:** câștigul este mai mic decât la celelalte, pentru că PostgreSQL face deja o citire paralelă eficientă, iar săptămâna aleasă conține ~1,2% din plăți.
