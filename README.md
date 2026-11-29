@@ -65,6 +65,12 @@ Schema completa, cu relatii si constrangeri: [db/init/01_schema.sql](db/init/01_
 | 1 | Modelare, fixtures | Gata |
 | 2 | CRUD, descrierea paginilor | Gata |
 | 3 | Autentificare, roluri | Gata |
-| 4 | Indecsi, load test | De facut |
+| 4 | Indecsi, load test | Gata |
 | 5 | Rapoarte | De facut |
 | 6 | Sustinere | De facut |
+
+## Performanta
+
+Indecsii sunt definiti in db/init/03_indexes.sql. 
+Planurile de executie (inainte/dupa) si rezultatele load testului (k6) sunt descrise in docs/domeniu.md, 
+sectiunea 8; scripturile sunt in db/perf/ si tests/load/.

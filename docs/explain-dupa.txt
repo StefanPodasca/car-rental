@@ -1,0 +1,123 @@
+﻿
+=== Q1: Rezervarile unui client (pagina "Rezervarile mele") ===
+                                                                              QUERY PLAN                                                                              
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=288.50..288.53 rows=10 width=183) (actual time=0.260..0.262 rows=10 loops=1)
+   Sort Key: r.data_start DESC, r.id DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=123
+   ->  Nested Loop  (cost=4.65..288.34 rows=10 width=183) (actual time=0.107..0.244 rows=10 loops=1)
+         Buffers: shared hit=117
+         ->  Bitmap Heap Scan on rentals r  (cost=4.37..42.30 rows=10 width=31) (actual time=0.015..0.054 rows=10 loops=1)
+               Recheck Cond: (user_id = 4242)
+               Heap Blocks: exact=10
+               Buffers: shared hit=12
+               ->  Bitmap Index Scan on idx_rentals_user_id  (cost=0.00..4.37 rows=10 width=0) (actual time=0.008..0.008 rows=10 loops=1)
+                     Index Cond: (user_id = 4242)
+                     Buffers: shared hit=2
+         ->  Index Scan using cars_pkey on cars c  (cost=0.28..6.69 rows=1 width=19) (actual time=0.001..0.001 rows=1 loops=10)
+               Index Cond: (id = r.car_id)
+               Buffers: shared hit=30
+         SubPlan 1
+           ->  Aggregate  (cost=8.44..8.45 rows=1 width=32) (actual time=0.006..0.006 rows=1 loops=10)
+                 Buffers: shared hit=42
+                 ->  Index Scan using idx_payments_rental_id on payments p  (cost=0.42..8.44 rows=1 width=5) (actual time=0.004..0.005 rows=1 loops=10)
+                       Index Cond: (rental_id = r.id)
+                       Buffers: shared hit=42
+         SubPlan 2
+           ->  Aggregate  (cost=9.43..9.44 rows=1 width=32) (actual time=0.006..0.006 rows=1 loops=10)
+                 Buffers: shared hit=33
+                 ->  Sort  (cost=9.41..9.42 rows=1 width=17) (actual time=0.005..0.005 rows=0 loops=10)
+                       Sort Key: e.nume
+                       Sort Method: quicksort  Memory: 25kB
+                       Buffers: shared hit=33
+                       ->  Nested Loop  (cost=0.29..9.40 rows=1 width=17) (actual time=0.003..0.003 rows=0 loops=10)
+                             Join Filter: (re.extra_id = e.id)
+                             Buffers: shared hit=30
+                             ->  Index Scan using rental_extras_pkey on rental_extras re  (cost=0.29..8.31 rows=1 width=8) (actual time=0.002..0.003 rows=0 loops=10)
+                                   Index Cond: (rental_id = r.id)
+                                   Buffers: shared hit=25
+                             ->  Seq Scan on extras e  (cost=0.00..1.04 rows=4 width=17) (actual time=0.001..0.001 rows=1 loops=5)
+                                   Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=374
+ Planning Time: 0.681 ms
+ Execution Time: 0.322 ms
+(41 rows)
+
+
+=== Q2: Autentificare (cautare utilizator dupa email) ===
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.29..9.37 rows=1 width=109) (actual time=0.013..0.014 rows=1 loops=1)
+   Join Filter: (r.id = u.role_id)
+   Buffers: shared hit=4
+   ->  Index Scan using idx_users_email_lower on users u  (cost=0.29..8.30 rows=1 width=106) (actual time=0.010..0.010 rows=1 loops=1)
+         Index Cond: (lower((email)::text) = 'user4242@example.com'::text)
+         Buffers: shared hit=3
+   ->  Seq Scan on roles r  (cost=0.00..1.03 rows=3 width=11) (actual time=0.002..0.002 rows=1 loops=1)
+         Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=101
+ Planning Time: 0.275 ms
+ Execution Time: 0.021 ms
+(12 rows)
+
+
+=== Q3: Catalog (masini libere intr-o perioada, pe categorie) ===
+                                                                            QUERY PLAN                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2043.50..2043.75 rows=100 width=35) (actual time=13.194..13.198 rows=100 loops=1)
+   Sort Key: c.pret_pe_zi, c.id
+   Sort Method: quicksort  Memory: 30kB
+   Buffers: shared hit=922
+   ->  Nested Loop  (cost=110.94..2040.18 rows=100 width=35) (actual time=13.123..13.141 rows=100 loops=1)
+         Buffers: shared hit=919
+         ->  Seq Scan on categories cat  (cost=0.00..1.05 rows=1 width=11) (actual time=0.004..0.005 rows=1 loops=1)
+               Filter: (id = 3)
+               Rows Removed by Filter: 3
+               Buffers: shared hit=1
+         ->  Hash Right Anti Join  (cost=110.94..2038.13 rows=100 width=32) (actual time=13.118..13.129 rows=100 loops=1)
+               Hash Cond: (r.car_id = c.id)
+               Buffers: shared hit=918
+               ->  Bitmap Heap Scan on rentals r  (cost=52.69..1961.41 rows=1601 width=4) (actual time=12.750..12.825 rows=1600 loops=1)
+                     Recheck Cond: ((daterange(data_start, data_end, '[)'::text) && '[2024-03-01,2024-03-05)'::daterange) AND ((stare)::text <> 'anulata'::text))
+                     Heap Blocks: exact=19
+                     Buffers: shared hit=896
+                     ->  Bitmap Index Scan on rentals_car_id_daterange_excl  (cost=0.00..52.29 rows=1601 width=0) (actual time=12.740..12.740 rows=1600 loops=1)
+                           Index Cond: (daterange(data_start, data_end, '[)'::text) && '[2024-03-01,2024-03-05)'::daterange)
+                           Buffers: shared hit=877
+               ->  Hash  (cost=52.00..52.00 rows=500 width=32) (actual time=0.193..0.193 rows=500 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 42kB
+                     Buffers: shared hit=22
+                     ->  Seq Scan on cars c  (cost=0.00..52.00 rows=500 width=32) (actual time=0.003..0.128 rows=500 loops=1)
+                           Filter: (((stare)::text <> 'service'::text) AND (category_id = 3))
+                           Rows Removed by Filter: 1500
+                           Buffers: shared hit=22
+ Planning:
+   Buffers: shared hit=81
+ Planning Time: 0.190 ms
+ Execution Time: 13.452 ms
+(31 rows)
+
+
+=== Q4: Raport (incasari pe metoda de plata, intr-o saptamana) ===
+                                                                              QUERY PLAN                                                                              
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=2027.01..2027.05 rows=3 width=47) (actual time=1.336..1.337 rows=3 loops=1)
+   Group Key: metoda
+   Batches: 1  Memory Usage: 24kB
+   Buffers: shared hit=421
+   ->  Bitmap Heap Scan on payments  (cost=41.52..2005.63 rows=2851 width=12) (actual time=0.097..0.867 rows=2912 loops=1)
+         Recheck Cond: ((data_plata >= '2024-03-01 00:00:00'::timestamp without time zone) AND (data_plata < '2024-03-08 00:00:00'::timestamp without time zone))
+         Heap Blocks: exact=416
+         Buffers: shared hit=421
+         ->  Bitmap Index Scan on idx_payments_data_plata  (cost=0.00..40.81 rows=2851 width=0) (actual time=0.068..0.068 rows=2912 loops=1)
+               Index Cond: ((data_plata >= '2024-03-01 00:00:00'::timestamp without time zone) AND (data_plata < '2024-03-08 00:00:00'::timestamp without time zone))
+               Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=43
+ Planning Time: 0.099 ms
+ Execution Time: 1.350 ms
+(15 rows)
+

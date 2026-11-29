@@ -1,0 +1,139 @@
+﻿
+=== Q1: Rezervarile unui client (pagina "Rezervarile mele") ===
+                                                                           QUERY PLAN                                                                           
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather Merge  (cost=4380.85..54116.69 rows=10 width=183) (actual time=11.951..70.924 rows=10 loops=1)
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=20341
+   ->  Sort  (cost=3380.84..3380.86 rows=6 width=42) (actual time=3.375..3.376 rows=5 loops=2)
+         Sort Key: r.data_start DESC, r.id DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=1918
+         Worker 0:  Sort Method: quicksort  Memory: 25kB
+         ->  Nested Loop  (cost=0.28..3380.76 rows=6 width=42) (actual time=0.302..3.358 rows=5 loops=2)
+               Buffers: shared hit=1901
+               ->  Parallel Seq Scan on rentals r  (cost=0.00..3340.59 rows=6 width=31) (actual time=0.292..3.334 rows=5 loops=2)
+                     Filter: (user_id = 4242)
+                     Rows Removed by Filter: 99995
+                     Buffers: shared hit=1870
+               ->  Index Scan using cars_pkey on cars c  (cost=0.28..6.69 rows=1 width=19) (actual time=0.003..0.003 rows=1 loops=10)
+                     Index Cond: (id = r.car_id)
+                     Buffers: shared hit=31
+   SubPlan 1
+     ->  Aggregate  (cost=4964.00..4964.01 rows=1 width=32) (actual time=6.605..6.605 rows=1 loops=10)
+           Buffers: shared hit=18390
+           ->  Seq Scan on payments p  (cost=0.00..4964.00 rows=1 width=5) (actual time=2.859..6.600 rows=1 loops=10)
+                 Filter: (rental_id = r.id)
+                 Rows Removed by Filter: 249999
+                 Buffers: shared hit=18390
+   SubPlan 2
+     ->  Aggregate  (cost=9.43..9.44 rows=1 width=32) (actual time=0.022..0.022 rows=1 loops=10)
+           Buffers: shared hit=33
+           ->  Sort  (cost=9.41..9.42 rows=1 width=17) (actual time=0.019..0.019 rows=0 loops=10)
+                 Sort Key: e.nume
+                 Sort Method: quicksort  Memory: 25kB
+                 Buffers: shared hit=33
+                 ->  Nested Loop  (cost=0.29..9.40 rows=1 width=17) (actual time=0.011..0.011 rows=0 loops=10)
+                       Join Filter: (re.extra_id = e.id)
+                       Buffers: shared hit=30
+                       ->  Index Scan using rental_extras_pkey on rental_extras re  (cost=0.29..8.31 rows=1 width=8) (actual time=0.007..0.007 rows=0 loops=10)
+                             Index Cond: (rental_id = r.id)
+                             Buffers: shared hit=25
+                       ->  Seq Scan on extras e  (cost=0.00..1.04 rows=4 width=17) (actual time=0.003..0.003 rows=1 loops=5)
+                             Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=332
+ Planning Time: 0.778 ms
+ Execution Time: 71.006 ms
+(44 rows)
+
+
+=== Q2: Autentificare (cautare utilizator dupa email) ===
+                                                  QUERY PLAN                                                  
+--------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.00..689.82 rows=100 width=109) (actual time=0.983..4.405 rows=1 loops=1)
+   Join Filter: (r.id = u.role_id)
+   Buffers: shared hit=386
+   ->  Seq Scan on users u  (cost=0.00..685.03 rows=100 width=106) (actual time=0.979..4.400 rows=1 loops=1)
+         Filter: (lower((email)::text) = 'user4242@example.com'::text)
+         Rows Removed by Filter: 20001
+         Buffers: shared hit=385
+   ->  Materialize  (cost=0.00..1.04 rows=3 width=11) (actual time=0.002..0.003 rows=1 loops=1)
+         Buffers: shared hit=1
+         ->  Seq Scan on roles r  (cost=0.00..1.03 rows=3 width=11) (actual time=0.001..0.001 rows=1 loops=1)
+               Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=85
+ Planning Time: 0.214 ms
+ Execution Time: 4.414 ms
+(15 rows)
+
+
+=== Q3: Catalog (masini libere intr-o perioada, pe categorie) ===
+                                                                            QUERY PLAN                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2039.98..2040.23 rows=102 width=35) (actual time=13.634..13.638 rows=100 loops=1)
+   Sort Key: c.pret_pe_zi, c.id
+   Sort Method: quicksort  Memory: 30kB
+   Buffers: shared hit=922
+   ->  Nested Loop  (cost=110.85..2036.58 rows=102 width=35) (actual time=13.559..13.577 rows=100 loops=1)
+         Buffers: shared hit=919
+         ->  Seq Scan on categories cat  (cost=0.00..1.05 rows=1 width=11) (actual time=0.004..0.005 rows=1 loops=1)
+               Filter: (id = 3)
+               Rows Removed by Filter: 3
+               Buffers: shared hit=1
+         ->  Hash Right Anti Join  (cost=110.85..2034.51 rows=102 width=32) (actual time=13.553..13.565 rows=100 loops=1)
+               Hash Cond: (r.car_id = c.id)
+               Buffers: shared hit=918
+               ->  Bitmap Heap Scan on rentals r  (cost=52.60..1958.02 rows=1590 width=4) (actual time=13.127..13.201 rows=1600 loops=1)
+                     Recheck Cond: ((daterange(data_start, data_end, '[)'::text) && '[2024-03-01,2024-03-05)'::daterange) AND ((stare)::text <> 'anulata'::text))
+                     Heap Blocks: exact=19
+                     Buffers: shared hit=896
+                     ->  Bitmap Index Scan on rentals_car_id_daterange_excl  (cost=0.00..52.20 rows=1590 width=0) (actual time=13.120..13.120 rows=1600 loops=1)
+                           Index Cond: (daterange(data_start, data_end, '[)'::text) && '[2024-03-01,2024-03-05)'::daterange)
+                           Buffers: shared hit=877
+               ->  Hash  (cost=52.00..52.00 rows=500 width=32) (actual time=0.254..0.254 rows=500 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 42kB
+                     Buffers: shared hit=22
+                     ->  Seq Scan on cars c  (cost=0.00..52.00 rows=500 width=32) (actual time=0.003..0.179 rows=500 loops=1)
+                           Filter: (((stare)::text <> 'service'::text) AND (category_id = 3))
+                           Rows Removed by Filter: 1500
+                           Buffers: shared hit=22
+ Planning:
+   Buffers: shared hit=81
+ Planning Time: 0.220 ms
+ Execution Time: 13.938 ms
+(31 rows)
+
+
+=== Q4: Raport (incasari pe metoda de plata, intr-o saptamana) ===
+                                                                                  QUERY PLAN                                                                                  
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=5058.95..5059.36 rows=3 width=47) (actual time=5.783..6.929 rows=3 loops=1)
+   Group Key: metoda
+   Buffers: shared hit=1848
+   ->  Gather Merge  (cost=5058.95..5059.29 rows=3 width=47) (actual time=5.779..6.923 rows=6 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=1848
+         ->  Sort  (cost=4058.94..4058.95 rows=3 width=47) (actual time=4.560..4.561 rows=3 loops=2)
+               Sort Key: metoda
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=1848
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               ->  Partial HashAggregate  (cost=4058.88..4058.91 rows=3 width=47) (actual time=4.547..4.548 rows=3 loops=2)
+                     Group Key: metoda
+                     Batches: 1  Memory Usage: 24kB
+                     Buffers: shared hit=1839
+                     Worker 0:  Batches: 1  Memory Usage: 24kB
+                     ->  Parallel Seq Scan on payments  (cost=0.00..4044.88 rows=1866 width=12) (actual time=0.016..4.336 rows=1456 loops=2)
+                           Filter: ((data_plata >= '2024-03-01 00:00:00'::timestamp without time zone) AND (data_plata < '2024-03-08 00:00:00'::timestamp without time zone))
+                           Rows Removed by Filter: 123544
+                           Buffers: shared hit=1839
+ Planning:
+   Buffers: shared hit=29
+ Planning Time: 0.072 ms
+ Execution Time: 6.947 ms
+(25 rows)
+

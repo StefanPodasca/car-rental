@@ -69,6 +69,17 @@ Modelul are 8 tabele. Schema completă este în `db/init/01_schema.sql`. În plu
 - chei străine pe toate relațiile: `ON DELETE RESTRICT` pentru entitățile de referință (o mașină, o categorie, un utilizator sau un rol folosite nu pot fi șterse) și `ON DELETE CASCADE` pentru datele dependente (plățile și opțiunile unei rezervări șterse)
 - constrângere `EXCLUDE` cu `daterange` (extensia `btree_gist`): aceeași mașină nu poate avea două rezervări neanulate cu perioade suprapuse
 
+### Indecși
+
+Pe lângă indecșii creați automat de PostgreSQL (pentru `PRIMARY KEY`, `UNIQUE` și pentru constrângerea `EXCLUDE`), proiectul definește 4 indecși, în `db/init/03_indexes.sql`. PostgreSQL nu creează automat indecși pentru cheile străine. Fiecare index este justificat prin planuri de execuție în secțiunea 8.
+
+| Index | Coloane | Interogarea pe care o ajută |
+|---|---|---|
+| `idx_rentals_user_id` | `rentals(user_id)` | „Rezervările mele” și orice căutare de rezervări după client |
+| `idx_payments_rental_id` | `payments(rental_id)` | suma plătită pentru fiecare rezervare |
+| `idx_users_email_lower` (unic) | `users(lower(email))` | autentificarea; indexul unic existent pe `email` nu poate fi folosit pentru `lower(email)` |
+| `idx_payments_data_plata` | `payments(data_plata)` | rapoarte de încasări pe perioade |
+
 ## 5. Reguli de business
 
 - O mașină nu poate fi rezervată pentru perioade care se suprapun; rezervările anulate nu blochează mașina.
@@ -239,16 +250,102 @@ Pagina afișată când utilizatorul nu are dreptul să acceseze un URL.
 |---|---|---|---|
 | Rapoarte | 5 | admin | Generare și export PDF / CSV / Excel |
 
-## 8. Stadiul cerințelor
+## 8. Performanță: indecși și load test
+
+### 8.1 Mediul de măsurare
+
+Cu datele de test obișnuite (câteva zeci de rânduri), PostgreSQL citește oricum tabelele întregi, deci un index nu se vede. De aceea măsurătorile se fac pe o bază de date separată, `carrental_perf`, creată în același container Docker, cu schema din `db/init/01_schema.sql` și date generate de `db/perf/seed_large.sql`:
+
+| Tabel | Rânduri |
+|---|---|
+| `users` | 20.002 |
+| `cars` | 2.000 |
+| `rentals` | 200.000 |
+| `rental_extras` | 100.000 |
+| `payments` | 250.000 |
+
+Baza `carrental_perf` este creată fără indecșii din `03_indexes.sql`, apoi aceștia sunt adăugați, ca să se poată compara „înainte” cu „după”. Baza de date a aplicației rămâne neschimbată. Scripturile sunt în `db/perf/`: `seed_large.sql` (datele), `explain.sql` (interogările măsurate) și `drop_indexes.sql` (eliminarea indecșilor, pentru repetarea testului „înainte”). Rezultatele brute sunt în `docs/explain-inainte.txt`, `docs/explain-dupa.txt`, `docs/load-inainte.txt` și `docs/load-dupa.txt`.
+
+### 8.2 Planurile de execuție, înainte și după
+
+Fiecare interogare este măsurată cu `EXPLAIN (ANALYZE, BUFFERS)`, rulată de două ori (a doua rulare, cu memoria cache încălzită, este cea păstrată).
+
+| Interogarea | Plan înainte | Plan după | Timp înainte | Timp după | Îmbunătățire |
+|---|---|---|---|---|---|
+| **Q1** „Rezervările mele” (rezervările unui client, cu suma plătită și opțiunile) | citire secvențială a tabelelor mari | `Bitmap Index Scan` pe `idx_rentals_user_id`, apoi `Index Scan` pe `idx_payments_rental_id` pentru fiecare rezervare (`loops=10`) | 71,0 ms | 0,44 ms | de ~160 de ori |
+| **Q2** Autentificare (căutare după `lower(email)`) | `Seq Scan on users`, 20.001 rânduri respinse de filtru | `Index Scan` pe `idx_users_email_lower` | 4,41 ms | 0,035 ms | de ~126 de ori |
+| **Q3** Catalog (mașini libere într-o perioadă, pe categorie) | `Bitmap Index Scan` pe `rentals_car_id_daterange_excl` | același | 13,9 ms | 13,8 ms | neschimbat |
+| **Q4** Raport (încasări pe metodă de plată, într-o săptămână) | `Parallel Seq Scan on payments` (~124.000 de rânduri respinse de filtru) | `Bitmap Index Scan` pe `idx_payments_data_plata` (2.912 rânduri citite) | 6,9 ms | 1,46 ms | de ~4,8 ori |
+
+**Observații:**
+
+- **Q1:** subinterogarea care calculează suma plătită se execută pentru fiecare rezervare a clientului. Fără index pe `payments(rental_id)`, fiecare execuție citește tabelul de 250.000 de rânduri; cu index, o citire directă.
+- **Q2:** indexul unic existent pe `email` este construit pe valoarea coloanei, nu pe `lower(email)`, așa că nu poate fi folosit. Indexul pe expresie rezolvă problema și interzice, în plus, două conturi care diferă doar prin litere mari/mici.
+- **Q3:** nu are nevoie de un index nou. Constrângerea `EXCLUDE` care interzice rezervările suprapuse creează automat un index GiST pe (mașină, perioadă), iar catalogul îl folosește deja. Cei ~14 ms vin din numărul mare de rezervări care se suprapun cu perioada aleasă (aproximativ 1.600).
+- **Q4:** câștigul este mai mic decât la celelalte, pentru că PostgreSQL face deja o citire paralelă eficientă, iar săptămâna aleasă conține ~1,2% din plăți.
+
+### 8.3 Load test
+
+Testul rulează cu **k6** (în Docker, `grafana/k6`), script în `tests/load/load-test.js`, împotriva aplicației pornite pe baza `carrental_perf`. Sunt 20 de utilizatori virtuali, timp de 30 de secunde, în două scenarii paralele:
+
+- **catalog:** 10 utilizatori cer `/catalog` cu filtre pe perioadă și categorie (interogarea Q3);
+- **my_rentals:** 10 clienți se autentifică o singură dată (bcrypt este lent intenționat, deci repetarea lui ar masca efectul indecșilor), apoi cer repetat „Rezervările mele” (interogările Q1 și Q2).
+
+Fiecare cerere este verificată (`checks`: status 200 și pagina corectă), iar pragurile sunt: cereri eșuate sub 1%, verificări reușite peste 99%, catalog p(95) sub 500 ms, „Rezervările mele” p(95) sub 100 ms.
+
+| Metrică | Fără indecși | Cu indecși | Schimbare |
+|---|---|---|---|
+| Cereri totale | 5.295 | 12.121 | +129% |
+| **Cereri pe secundă** | **175,8** | **403,5** | de 2,3 ori mai multe |
+| Rezervările mele, medie | 197,5 ms | 46,0 ms | de 4,3 ori mai rapid |
+| **Rezervările mele, p(95)** | **234,7 ms** | **55,3 ms** | de 4,2 ori mai rapid |
+| Catalog, medie | 79,4 ms | 53,3 ms | −33% |
+| Catalog, p(95) | 106,3 ms | 60,7 ms | −43% |
+| Cereri eșuate | 0% | 0% | – |
+| Verificări reușite | 100% | 100% | – |
+| Prag „Rezervările mele” p(95) < 100 ms | depășit (✗) | respectat (✓) | – |
+
+**Interpretare:**
+
+- Îmbunătățirea din load test (~4 ori) este mai mică decât cea din planuri (~160 de ori), pentru că o cerere HTTP include și citirea sesiunii din PostgreSQL, randarea paginii și transmiterea ei. Indexul accelerează doar partea de interogare.
+- Catalogul s-a îmbunătățit deși planul lui nu s-a schimbat: cele două scenarii rulează în paralel pe aceeași bază de date, iar citirile complete de tabele de la „Rezervările mele” încetineau și catalogul.
+- După indexare, latența medie (~49 ms) este aproximativ numărul de utilizatori împărțit la numărul de cereri pe secundă (20 / 403), adică sistemul este limitat de aplicația Node.js, nu de baza de date.
+
+### 8.4 Limitări
+
+- k6, aplicația și baza de date rulează pe același calculator, deci valorile absolute depind de el; relevantă este comparația înainte / după.
+- Fiecare variantă a fost măsurată o singură dată.
+- Listele mari (catalogul, rezervările) nu sunt paginate: pe baza mare, catalogul afișează toate cele 2.000 de mașini. Paginarea (`LIMIT` / `OFFSET`) este o îmbunătățire posibilă.
+- Autentificarea nu este inclusă în încărcare: costul ei este dominat de bcrypt, nu de baza de date.
+
+### 8.5 Repetarea măsurătorilor
+
+```
+docker compose up -d
+docker exec -it car-rental-db psql -U carrental -d postgres -c "CREATE DATABASE carrental_perf;"
+docker exec -it car-rental-db psql -U carrental -d carrental_perf -f /docker-entrypoint-initdb.d/01_schema.sql
+docker exec -it car-rental-db psql -U carrental -d carrental_perf -f /perf/seed_large.sql
+docker exec -i car-rental-db psql -U carrental -d carrental_perf -P pager=off -f /perf/explain.sql
+docker exec -it car-rental-db psql -U carrental -d carrental_perf -f /docker-entrypoint-initdb.d/03_indexes.sql
+docker exec -i car-rental-db psql -U carrental -d carrental_perf -P pager=off -f /perf/explain.sql
+```
+
+Pentru load test, aplicația se pornește pe baza mare (`$env:DB_NAME='carrental_perf'; npm start`), apoi:
+
+```
+docker run --rm -v "${PWD}\tests\load:/scripts" -e BASE_URL=http://host.docker.internal:3000 grafana/k6 run /scripts/load-test.js
+```
+
+## 9. Stadiul cerințelor
 
 | # | Cerință | Etapa | Stare |
 |---|---|---|---|
-| 1 | Documentație (domeniu + pagini) | 0, 2 | Domeniul, paginile și autentificarea sunt descrise; se completează la etapele următoare |
+| 1 | Documentație (domeniu + pagini) | 0, 2 | Domeniul, paginile, autentificarea și măsurătorile de performanță sunt descrise; se completează la etapele următoare |
 | 2 | Model de date (minimum 6 tabele, relații, constrângeri) | 1 | Gata (8 tabele) |
 | 3 | Fixtures (date de test la pornirea serviciului) | 1 | Gata |
 | 4 | Operații CRUD pentru toate entitățile | 2 | Gata (toate cele 8 tabele; `rental_extras` se gestionează din formularul rezervării) |
 | 5 | Autentificare (parole, sesiuni sau tokenuri) | 3 | Gata (bcrypt, sesiuni în PostgreSQL; vezi secțiunea 6) |
 | 6 | Roluri (minimum 3, drepturi diferite) | 3 | Gata (client, angajat, admin; vezi secțiunea 6.5) |
-| 7 | Indecși, justificați prin planuri de execuție înainte/după | 4 | De realizat |
-| 8 | Load test cu rezultate măsurate | 4 | De realizat |
+| 7 | Indecși, justificați prin planuri de execuție înainte/după | 4 | Gata (4 indecși; vezi secțiunile 4 și 8.2) |
+| 8 | Load test cu rezultate măsurate | 4 | Gata (k6; vezi secțiunea 8.3) |
 | 9 | Rapoarte în PDF, CSV sau Excel | 5 | De realizat |

@@ -1,0 +1,186 @@
+﻿
+         /\      Grafana   /ΓÇ╛ΓÇ╛/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ΓÇ╛ΓÇ╛\ 
+  /          \   |   (  |  (ΓÇ╛)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /scripts/load-test.js
+        output: -
+
+     scenarios: (100.00%) 2 scenarios, 20 max VUs, 1m0s max duration (incl. graceful stop):
+              * catalog: 10 looping VUs for 30s (exec: catalog, gracefulStop: 30s)
+              * my_rentals: 10 looping VUs for 30s (exec: myRentals, gracefulStop: 30s)
+
+
+running (0m01.0s), 20/20 VUs, 44 complete and 0 interrupted iterations
+catalog      [   3% ] 10 VUs  01.0s/30s
+my_rentals   [   3% ] 10 VUs  01.0s/30s
+
+running (0m02.0s), 20/20 VUs, 230 complete and 0 interrupted iterations
+catalog      [   7% ] 10 VUs  02.0s/30s
+my_rentals   [   7% ] 10 VUs  02.0s/30s
+
+running (0m03.0s), 20/20 VUs, 416 complete and 0 interrupted iterations
+catalog      [  10% ] 10 VUs  03.0s/30s
+my_rentals   [  10% ] 10 VUs  03.0s/30s
+
+running (0m04.0s), 20/20 VUs, 605 complete and 0 interrupted iterations
+catalog      [  13% ] 10 VUs  04.0s/30s
+my_rentals   [  13% ] 10 VUs  04.0s/30s
+
+running (0m05.0s), 20/20 VUs, 781 complete and 0 interrupted iterations
+catalog      [  17% ] 10 VUs  05.0s/30s
+my_rentals   [  17% ] 10 VUs  05.0s/30s
+
+running (0m06.0s), 20/20 VUs, 964 complete and 0 interrupted iterations
+catalog      [  20% ] 10 VUs  06.0s/30s
+my_rentals   [  20% ] 10 VUs  06.0s/30s
+
+running (0m07.0s), 20/20 VUs, 1149 complete and 0 interrupted iterations
+catalog      [  23% ] 10 VUs  07.0s/30s
+my_rentals   [  23% ] 10 VUs  07.0s/30s
+
+running (0m08.0s), 20/20 VUs, 1333 complete and 0 interrupted iterations
+catalog      [  27% ] 10 VUs  08.0s/30s
+my_rentals   [  27% ] 10 VUs  08.0s/30s
+
+running (0m09.0s), 20/20 VUs, 1515 complete and 0 interrupted iterations
+catalog      [  30% ] 10 VUs  09.0s/30s
+my_rentals   [  30% ] 10 VUs  09.0s/30s
+
+running (0m10.0s), 20/20 VUs, 1697 complete and 0 interrupted iterations
+catalog      [  33% ] 10 VUs  10.0s/30s
+my_rentals   [  33% ] 10 VUs  10.0s/30s
+
+running (0m11.0s), 20/20 VUs, 1878 complete and 0 interrupted iterations
+catalog      [  37% ] 10 VUs  11.0s/30s
+my_rentals   [  37% ] 10 VUs  11.0s/30s
+
+running (0m12.0s), 20/20 VUs, 2055 complete and 0 interrupted iterations
+catalog      [  40% ] 10 VUs  12.0s/30s
+my_rentals   [  40% ] 10 VUs  12.0s/30s
+
+running (0m13.0s), 20/20 VUs, 2234 complete and 0 interrupted iterations
+catalog      [  43% ] 10 VUs  13.0s/30s
+my_rentals   [  43% ] 10 VUs  13.0s/30s
+
+running (0m14.0s), 20/20 VUs, 2413 complete and 0 interrupted iterations
+catalog      [  47% ] 10 VUs  14.0s/30s
+my_rentals   [  47% ] 10 VUs  14.0s/30s
+
+running (0m15.0s), 20/20 VUs, 2581 complete and 0 interrupted iterations
+catalog      [  50% ] 10 VUs  15.0s/30s
+my_rentals   [  50% ] 10 VUs  15.0s/30s
+
+running (0m16.0s), 20/20 VUs, 2754 complete and 0 interrupted iterations
+catalog      [  53% ] 10 VUs  16.0s/30s
+my_rentals   [  53% ] 10 VUs  16.0s/30s
+
+running (0m17.0s), 20/20 VUs, 2933 complete and 0 interrupted iterations
+catalog      [  57% ] 10 VUs  17.0s/30s
+my_rentals   [  57% ] 10 VUs  17.0s/30s
+
+running (0m18.0s), 20/20 VUs, 3114 complete and 0 interrupted iterations
+catalog      [  60% ] 10 VUs  18.0s/30s
+my_rentals   [  60% ] 10 VUs  18.0s/30s
+
+running (0m19.0s), 20/20 VUs, 3294 complete and 0 interrupted iterations
+catalog      [  63% ] 10 VUs  19.0s/30s
+my_rentals   [  63% ] 10 VUs  19.0s/30s
+
+running (0m20.0s), 20/20 VUs, 3474 complete and 0 interrupted iterations
+catalog      [  67% ] 10 VUs  20.0s/30s
+my_rentals   [  67% ] 10 VUs  20.0s/30s
+
+running (0m21.0s), 20/20 VUs, 3647 complete and 0 interrupted iterations
+catalog      [  70% ] 10 VUs  21.0s/30s
+my_rentals   [  70% ] 10 VUs  21.0s/30s
+
+running (0m22.0s), 20/20 VUs, 3823 complete and 0 interrupted iterations
+catalog      [  73% ] 10 VUs  22.0s/30s
+my_rentals   [  73% ] 10 VUs  22.0s/30s
+
+running (0m23.0s), 20/20 VUs, 4003 complete and 0 interrupted iterations
+catalog      [  77% ] 10 VUs  23.0s/30s
+my_rentals   [  77% ] 10 VUs  23.0s/30s
+
+running (0m24.0s), 20/20 VUs, 4175 complete and 0 interrupted iterations
+catalog      [  80% ] 10 VUs  24.0s/30s
+my_rentals   [  80% ] 10 VUs  24.0s/30s
+
+running (0m25.0s), 20/20 VUs, 4352 complete and 0 interrupted iterations
+catalog      [  83% ] 10 VUs  25.0s/30s
+my_rentals   [  83% ] 10 VUs  25.0s/30s
+
+running (0m26.0s), 20/20 VUs, 4533 complete and 0 interrupted iterations
+catalog      [  87% ] 10 VUs  26.0s/30s
+my_rentals   [  87% ] 10 VUs  26.0s/30s
+
+running (0m27.0s), 20/20 VUs, 4706 complete and 0 interrupted iterations
+catalog      [  90% ] 10 VUs  27.0s/30s
+my_rentals   [  90% ] 10 VUs  27.0s/30s
+
+running (0m28.0s), 20/20 VUs, 4886 complete and 0 interrupted iterations
+catalog      [  93% ] 10 VUs  28.0s/30s
+my_rentals   [  93% ] 10 VUs  28.0s/30s
+
+running (0m29.0s), 20/20 VUs, 5069 complete and 0 interrupted iterations
+catalog      [  97% ] 10 VUs  29.0s/30s
+my_rentals   [  97% ] 10 VUs  29.0s/30s
+
+running (0m30.0s), 20/20 VUs, 5245 complete and 0 interrupted iterations
+catalog      [ 100% ] 10 VUs  30.0s/30s
+my_rentals   [ 100% ] 10 VUs  30.0s/30s
+
+
+  Γûê THRESHOLDS 
+
+    checks
+    Γ£ô 'rate>0.99' rate=100.00%
+
+    http_req_duration{scenario:catalog}
+    Γ£ô 'p(95)<500' p(95)=106.27ms
+
+    http_req_duration{scenario:my_rentals}
+    Γ£ù 'p(95)<100' p(95)=234.73ms
+
+    http_req_failed
+    Γ£ô 'rate<0.01' rate=0.00%
+
+
+  Γûê TOTAL RESULTS 
+
+    checks_total.......: 5265    174.777133/s
+    checks_succeeded...: 100.00% 5265 out of 5265
+    checks_failed......: 0.00%   0 out of 5265
+
+    Γ£ô catalog: status 200
+    Γ£ô my-rentals: status 200 si pagina corecta
+
+    HTTP
+    http_req_duration..............: avg=113.33ms min=14.46ms med=84.42ms  max=644.71ms p(90)=203.15ms p(95)=217.3ms 
+      { expected_response:true }...: avg=113.33ms min=14.46ms med=84.42ms  max=644.71ms p(90)=203.15ms p(95)=217.3ms 
+      { scenario:catalog }.........: avg=79.4ms   min=40.19ms med=76.47ms  max=592.69ms p(90)=98.76ms  p(95)=106.27ms
+      { scenario:my_rentals }......: avg=197.52ms min=14.46ms med=193.75ms max=644.71ms p(90)=225.03ms p(95)=234.73ms
+    http_req_failed................: 0.00%  0 out of 5295
+    http_reqs......................: 5295   175.773014/s
+
+    EXECUTION
+    iteration_duration.............: avg=114.14ms min=40.28ms med=84.48ms  max=1.17s    p(90)=203.19ms p(95)=217.31ms
+    iterations.....................: 5265   174.777133/s
+    vus............................: 20     min=20        max=20
+    vus_max........................: 20     min=20        max=20
+
+    NETWORK
+    data_received..................: 195 MB 6.5 MB/s
+    data_sent......................: 843 kB 28 kB/s
+
+
+
+
+running (0m30.1s), 00/20 VUs, 5265 complete and 0 interrupted iterations
+catalog    Γ£ô [ 100% ] 10 VUs  30s
+my_rentals Γ£ô [ 100% ] 10 VUs  30s
