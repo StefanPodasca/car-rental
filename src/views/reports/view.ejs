@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title><%= report.title %> - Inchirieri auto</title>
+</head>
+<body>
+<%- include('../partials/nav') %>
+<h1><%= report.title %></h1>
+<% if (filterText) { %><p><%= filterText %></p><% } %>
+
+<p>
+    Export:
+    <a href="/reports/<%= name %>?<%= exportQuery %>&format=csv">CSV</a> |
+    <a href="/reports/<%= name %>?<%= exportQuery %>&format=xlsx">Excel</a> |
+    <a href="/reports/<%= name %>?<%= exportQuery %>&format=pdf">PDF</a> |
+    <a href="/reports">Inapoi la rapoarte</a>
+</p>
+
+<% if (data.rows.length === 0) { %>
+    <p>Nu exista date pentru filtrele alese.</p>
+<% } else { %>
+    <table border="1" cellpadding="6">
+        <tr>
+            <% report.columns.forEach(function (c) { %><th><%= c.header %></th><% }); %>
+        </tr>
+        <% data.rows.forEach(function (row) { %>
+            <tr>
+                <% report.columns.forEach(function (c) { %>
+                    <td style="<%= c.type === 'text' ? '' : 'text-align: right;' %>"><%= fmt(c, row[c.key]) %></td>
+                <% }); %>
+            </tr>
+        <% }); %>
+        <% if (data.totals) { %>
+            <tr style="font-weight: bold;">
+                <% report.columns.forEach(function (c) { %>
+                    <td style="<%= c.type === 'text' ? '' : 'text-align: right;' %>"><%= fmt(c, data.totals[c.key]) %></td>
+                <% }); %>
+            </tr>
+        <% } %>
+    </table>
+<% } %>
+</body>
+</html>

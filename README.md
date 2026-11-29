@@ -66,7 +66,7 @@ Schema completa, cu relatii si constrangeri: [db/init/01_schema.sql](db/init/01_
 | 2 | CRUD, descrierea paginilor | Gata |
 | 3 | Autentificare, roluri | Gata |
 | 4 | Indecsi, load test | Gata |
-| 5 | Rapoarte | De facut |
+| 5 | Rapoarte | Gata |
 | 6 | Sustinere | De facut |
 
 ## Performanta

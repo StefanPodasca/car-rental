@@ -136,7 +136,7 @@ Verificarea se face în server, nu doar prin ascunderea linkurilor din meniu, de
 | Catalog (`/catalog`) | da | da | da | da |
 | Rezervările mele (`/my-rentals`) | nu | da (doar ale lui) | nu | nu |
 | Mașini, Rezervări, Plăți (adăugare și editare) | nu | nu | da | da |
-| Categorii, Opțiuni, Utilizatori, Roluri | nu | nu | nu | da |
+| Categorii, Opțiuni, Utilizatori, Roluri, Rapoarte | nu | nu | nu | da |
 | Orice ștergere | nu | nu | nu | da |
 
 Meniul de navigare afișează doar linkurile la care rolul are acces, iar butoanele „Șterge” apar doar pentru admin. Un client nu poate vedea sau anula rezervările altcuiva: interogările din „Rezervările mele” filtrează după identificatorul utilizatorului din sesiune.
@@ -244,11 +244,13 @@ Pagina afișată când utilizatorul nu are dreptul să acceseze un URL.
 - **Validări:** numele este unic și nevid (maxim 20 de caractere). Un rol cu utilizatori nu poate fi șters; rolurile de bază nu pot fi modificate.
 - **Acces:** admin.
 
-### 7.12 Pagini planificate
+### 7.12 Rapoarte – `/reports`
 
-| Pagină | Etapa | Rol | Scop |
-|---|---|---|---|
-| Rapoarte | 5 | admin | Generare și export PDF / CSV / Excel |
+- **Scop:** generarea de rapoarte din datele aplicației, pentru administrator.
+- **Date afișate:** pagina principală listează cele 3 rapoarte (venituri pe lună, cele mai închiriate mașini, rezervări pe client), fiecare cu filtrele lui (perioadă, numărul de rânduri) și patru butoane: vizualizare în pagină, CSV, Excel, PDF. Vizualizarea afișează tabelul și linkuri de export cu aceleași filtre.
+- **Acțiuni:** filtrare, vizualizare, descărcare în CSV / Excel / PDF.
+- **Validări:** datele trebuie să fie valide, iar data de sfârșit nu poate fi înaintea celei de început; numărul de rânduri este între 1 și 100.
+- **Acces:** admin.
 
 ## 8. Performanță: indecși și load test
 
@@ -336,11 +338,52 @@ Pentru load test, aplicația se pornește pe baza mare (`$env:DB_NAME='carrental
 docker run --rm -v "${PWD}\tests\load:/scripts" -e BASE_URL=http://host.docker.internal:3000 grafana/k6 run /scripts/load-test.js
 ```
 
-## 9. Stadiul cerințelor
+## 9. Rapoarte
+
+### 9.1 Rapoartele
+
+Toate rapoartele sunt generate din baza de date, la cerere, și accesibile doar administratorului, la `/reports`.
+
+| Raport | Ce arată | Filtre | Coloane |
+|---|---|---|---|
+| **Venituri pe lună** (`/reports/venituri-lunare`) | Încasările fiecărei luni, pe metoda de plată, cu rând de total | perioadă (după data plății) | lună, număr de plăți, numerar, card, transfer, total |
+| **Cele mai închiriate mașini** (`/reports/masini-top`) | Mașinile ordonate după numărul de rezervări neanulate | perioadă (după începutul rezervării), primele N | marcă, model, număr de înmatriculare, rezervări, zile închiriate, venit din rezervări |
+| **Rezervări pe client** (`/reports/rezervari-per-client`) | Clienții cu rezervări, ordonați după suma rezervată | perioadă (după începutul rezervării), primii N | client, email, rezervări, total rezervat, total plătit |
+
+Fiecare raport poate fi vizualizat în pagină sau descărcat în **trei formate**: CSV, Excel (.xlsx) și PDF.
+
+### 9.2 Formatele de export
+
+| Format | Implementare | Detalii |
+|---|---|---|
+| **CSV** | generat în aplicație | separator `;` (potrivit pentru Excel în limba română), codificare UTF-8 cu BOM, ghilimele pentru valorile cu separator, protecție împotriva „CSV injection” (celulele text care încep cu `=`, `+`, `-` sau `@` sunt prefixate cu apostrof) |
+| **Excel** | biblioteca `exceljs` | antet îngroșat, rând de antet fix la derulare, lățimi de coloană, format numeric cu două zecimale, filtru pe antet, rând de total îngroșat |
+| **PDF** | biblioteca `pdfkit` | pagină A4, titlu, data generării și filtrele aplicate, tabel cu antet repetat pe fiecare pagină, numerele aliniate la dreapta, rând de total îngroșat |
+
+### 9.3 Cum este implementat
+
+- `src/services/reportDefinitions.js` conține definiția fiecărui raport: titlul, coloanele (cu tipul lor: text, număr întreg sau sumă) și interogarea SQL care produce datele.
+- `src/services/exporters.js` conține generatoarele de CSV, Excel și PDF, comune tuturor rapoartelor.
+- `src/routes/reports.js` are un singur punct de intrare, `GET /reports/:name?format=html|csv|xlsx|pdf`, plus filtrele în adresă. Un raport nou se adaugă printr-o singură definiție, fără cod nou de export.
+- Interogările folosesc agregări SQL (`count`, `sum`, `FILTER`, `GROUP BY`, `HAVING`) și parametri, iar sumele sunt convertite din text în numere înainte de export.
+
+### 9.4 Securitate și validare
+
+- Rapoartele sunt protejate ca restul paginilor de administrare: neautentificat → login, fără rolul admin → 403. Protecția se aplică și descărcărilor directe (de exemplu `/reports/venituri-lunare?format=csv`).
+- Filtrele sunt validate (date reale, ordine corectă, număr de rânduri limitat la 100), iar interogările sunt parametrizate.
+- Datele afișate în pagină sunt escapate automat de EJS.
+
+### 9.5 Limitări
+
+- Fontul standard din PDF nu are diacritice, deci acestea sunt înlocuite cu literele de bază (ș → s).
+- Vizualizarea în pagină nu este paginată; numărul de rânduri la rapoartele „top” este limitat la 100.
+- Rapoartele se calculează la fiecare cerere; pentru volume foarte mari ar putea fi păstrate în cache.
+
+## 10. Stadiul cerințelor
 
 | # | Cerință | Etapa | Stare |
 |---|---|---|---|
-| 1 | Documentație (domeniu + pagini) | 0, 2 | Domeniul, paginile, autentificarea și măsurătorile de performanță sunt descrise; se completează la etapele următoare |
+| 1 | Documentație (domeniu + pagini) | 0, 2 | Domeniul, paginile, autentificarea, performanța și rapoartele sunt descrise |
 | 2 | Model de date (minimum 6 tabele, relații, constrângeri) | 1 | Gata (8 tabele) |
 | 3 | Fixtures (date de test la pornirea serviciului) | 1 | Gata |
 | 4 | Operații CRUD pentru toate entitățile | 2 | Gata (toate cele 8 tabele; `rental_extras` se gestionează din formularul rezervării) |
@@ -348,4 +391,4 @@ docker run --rm -v "${PWD}\tests\load:/scripts" -e BASE_URL=http://host.docker.i
 | 6 | Roluri (minimum 3, drepturi diferite) | 3 | Gata (client, angajat, admin; vezi secțiunea 6.5) |
 | 7 | Indecși, justificați prin planuri de execuție înainte/după | 4 | Gata (4 indecși; vezi secțiunile 4 și 8.2) |
 | 8 | Load test cu rezultate măsurate | 4 | Gata (k6; vezi secțiunea 8.3) |
-| 9 | Rapoarte în PDF, CSV sau Excel | 5 | De realizat |
+| 9 | Rapoarte în PDF, CSV sau Excel | 5 | Gata (3 rapoarte, fiecare în CSV, Excel și PDF; vezi secțiunea 9) |

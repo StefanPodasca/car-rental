@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Rapoarte - Inchirieri auto</title>
+</head>
+<body>
+<%- include('../partials/nav') %>
+<h1>Rapoarte</h1>
+
+<% if (error) { %>
+    <p style="color: red;"><%= error %></p>
+<% } %>
+
+<% Object.keys(reports).forEach(function (key) { %>
+    <% const r = reports[key]; %>
+    <h2><%= r.title %></h2>
+    <p><%= r.description %></p>
+    <form method="get" action="/reports/<%= key %>">
+        <% if (r.uses.period) { %>
+            <label>De la: <input type="date" name="from"></label>
+            <label>Pana la: <input type="date" name="to"></label>
+        <% } %>
+        <% if (r.uses.limit) { %>
+            <label>Primele: <input type="number" name="limit" min="1" max="100" value="10" style="width: 60px;"></label>
+        <% } %>
+        <button type="submit" name="format" value="html">Vizualizeaza</button>
+        <button type="submit" name="format" value="csv">CSV</button>
+        <button type="submit" name="format" value="xlsx">Excel</button>
+        <button type="submit" name="format" value="pdf">PDF</button>
+    </form>
+    <hr>
+<% }); %>
+</body>
+</html>

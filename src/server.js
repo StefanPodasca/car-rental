@@ -62,6 +62,7 @@ app.use('/categories', admin, require('./routes/categories'));
 app.use('/extras', admin, require('./routes/extras'));
 app.use('/users', admin, require('./routes/users'));
 app.use('/roles', admin, require('./routes/roles'));
+app.use('/reports', admin, require('./routes/reports'));
 
 // tratarea erorilor neprevazute
 app.use((err, req, res, next) => {
