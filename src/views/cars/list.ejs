@@ -2,33 +2,32 @@
 <html lang="ro">
 <head>
     <meta charset="UTF-8">
-    <title>Masini - Inchirieri auto</title>
+    <title>Masini - AutoRent Galati</title>
 </head>
 <body>
 <%- include('../partials/nav') %>
 <h1>Masini</h1>
-<p><a href="/cars/new">+ Adauga masina</a></p>
+<p><a class="btn" href="/cars/new">+ Adauga masina</a></p>
 
 <% if (error) { %>
     <p style="color: red;"><%= error %></p>
 <% } %>
 
-<table border="1" cellpadding="6">
+<table>
     <tr>
-        <th>ID</th><th>Marca</th><th>Model</th><th>An</th>
+        <th>Foto</th><th>ID</th><th>Marca</th><th>Model</th><th>An</th>
         <th>Nr. inmatriculare</th><th>Categorie</th><th>Pret/zi</th><th>Stare</th><th>Actiuni</th>
     </tr>
     <% cars.forEach(function (car) { %>
         <tr>
-            <td><%= car.id %></td>
+            <td><img class="thumb" src="<%= car.poza || '/img/cars/default.svg' %>" alt="" onerror="this.onerror=null;this.src='/img/cars/default.svg';"></td>            <td><%= car.id %></td>
             <td><%= car.marca %></td>
             <td><%= car.model %></td>
             <td><%= car.an %></td>
             <td><%= car.numar_inmatriculare %></td>
             <td><%= car.categorie %></td>
             <td><%= car.pret_pe_zi %> lei</td>
-            <td><%= car.stare %></td>
-            <td>
+            <td><span class="badge badge-<%= car.stare %>"><%= car.stare %></span></td>            <td>
                 <a href="/cars/<%= car.id %>/edit">Editeaza</a>
                 <% if (currentUser.rol === 'admin') { %>
                     <form method="post" action="/cars/<%= car.id %>/delete" style="display:inline;"

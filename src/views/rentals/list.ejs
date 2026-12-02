@@ -25,8 +25,7 @@
             <td><%= r.masina %></td>
             <td><%= r.data_start %></td>
             <td><%= r.data_end %></td>
-            <td><%= r.stare %></td>
-            <td><%= r.optiuni %></td>
+            <td><span class="badge badge-<%= r.stare %>"><%= r.stare.replace('_', ' ') %></span></td>            <td><%= r.optiuni %></td>
             <td><%= r.pret_total %> lei</td>
             <td><%= r.platit %> lei</td>
             <td>

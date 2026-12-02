@@ -17,18 +17,17 @@ INSERT INTO categories (nume, descriere) VALUES
                                              ('SUV', 'Masini inalte, potrivite pentru drumuri variate'),
                                              ('Premium', 'Masini de lux pentru ocazii speciale');
 
-INSERT INTO cars (marca, model, an, numar_inmatriculare, pret_pe_zi, stare, category_id) VALUES
-                                                                                             ('Dacia',      'Logan',    2022, 'GL 01 ABC', 150, 'disponibila', 1),
-                                                                                             ('Dacia',      'Sandero',  2023, 'GL 02 ABC', 160, 'disponibila', 1),
-                                                                                             ('Renault',    'Clio',     2022, 'GL 03 DEF', 180, 'disponibila', 1),
-                                                                                             ('Volkswagen', 'Golf',     2021, 'GL 04 GHI', 230, 'disponibila', 2),
-                                                                                             ('Skoda',      'Octavia',  2023, 'GL 05 JKL', 250, 'inchiriata',  2),
-                                                                                             ('Ford',       'Focus',    2022, 'GL 06 MNO', 220, 'disponibila', 2),
-                                                                                             ('Dacia',      'Duster',   2023, 'GL 07 PQR', 280, 'disponibila', 3),
-                                                                                             ('Toyota',     'RAV4',     2024, 'GL 08 STU', 380, 'disponibila', 3),
-                                                                                             ('BMW',        'Seria 5',  2023, 'GL 09 VWX', 550, 'service',     4),
-                                                                                             ('Mercedes',   'E-Class',  2024, 'GL 10 YZA', 650, 'disponibila', 4);
-
+INSERT INTO cars (marca, model, an, numar_inmatriculare, pret_pe_zi, stare, category_id, poza) VALUES
+                                                                                                   ('Dacia',      'Logan',    2022, 'GL 01 ABC', 150, 'disponibila', 1, '/img/cars/dacia-logan.svg'),
+                                                                                                   ('Dacia',      'Sandero',  2023, 'GL 02 ABC', 160, 'disponibila', 1, '/img/cars/dacia-sandero.svg'),
+                                                                                                   ('Renault',    'Clio',     2022, 'GL 03 DEF', 180, 'disponibila', 1, '/img/cars/renault-clio.svg'),
+                                                                                                   ('Volkswagen', 'Golf',     2021, 'GL 04 GHI', 230, 'disponibila', 2, '/img/cars/volkswagen-golf.svg'),
+                                                                                                   ('Skoda',      'Octavia',  2023, 'GL 05 JKL', 250, 'inchiriata',  2, '/img/cars/skoda-octavia.svg'),
+                                                                                                   ('Ford',       'Focus',    2022, 'GL 06 MNO', 220, 'disponibila', 2, '/img/cars/ford-focus.svg'),
+                                                                                                   ('Dacia',      'Duster',   2023, 'GL 07 PQR', 280, 'disponibila', 3, '/img/cars/dacia-duster.svg'),
+                                                                                                   ('Toyota',     'RAV4',     2024, 'GL 08 STU', 380, 'disponibila', 3, '/img/cars/toyota-rav4.svg'),
+                                                                                                   ('BMW',        'Seria 5',  2023, 'GL 09 VWX', 550, 'service',     4, '/img/cars/bmw-seria-5.svg'),
+                                                                                                   ('Mercedes',   'E-Class',  2024, 'GL 10 YZA', 650, 'disponibila', 4, '/img/cars/mercedes-e-class.svg');
 INSERT INTO extras (nume, pret_pe_zi) VALUES
                                           ('GPS', 15), ('Scaun copil', 20), ('Asigurare completa', 40), ('Sofer suplimentar', 25);
 

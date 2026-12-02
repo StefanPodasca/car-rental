@@ -15,6 +15,8 @@ const app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true }));
+// fisiere statice (CSS, imagini); inainte de sesiuni, ca sa nu citeasca sesiunea la fiecare imagine
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // sesiuni stocate in PostgreSQL (tabela "session" se creeaza automat)
 app.use(session({

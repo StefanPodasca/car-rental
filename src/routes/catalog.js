@@ -53,7 +53,7 @@ router.get('/', async (req, res, next) => {
         let cars = [];
         if (!error) {
             const result = await pool.query(
-                `SELECT c.id, c.marca, c.model, c.an, c.pret_pe_zi, cat.nume AS categorie
+                `        SELECT c.id, c.marca, c.model, c.an, c.pret_pe_zi, c.poza, cat.nume AS categorie
          FROM cars c
          JOIN categories cat ON cat.id = c.category_id
          WHERE ${where.join(' AND ')}

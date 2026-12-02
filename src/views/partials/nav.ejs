@@ -1,29 +1,33 @@
-<nav>
-    <a href="/catalog">Catalog</a>
-    <% if (currentUser && currentUser.rol === 'client') { %>
-        | <a href="/my-rentals">Rezervarile mele</a>
-    <% } %>
-    <% if (currentUser && ['angajat', 'admin'].includes(currentUser.rol)) { %>
-        | <a href="/cars">Masini</a>
-        | <a href="/rentals">Rezervari</a>
-        | <a href="/payments">Plati</a>
-    <% } %>
-    <% if (currentUser && currentUser.rol === 'admin') { %>
-        | <a href="/categories">Categorii</a>
-        | <a href="/extras">Optiuni</a>
-        | <a href="/users">Utilizatori</a>
-        | <a href="/roles">Roluri</a>
-        | <a href="/reports">Rapoarte</a>
-    <% } %>
-    <span style="float: right;">
+<link rel="stylesheet" href="/style.css">
+<header class="topbar">
+    <a class="brand" href="/">Auto<span>Rent</span> Galati</a>
+    <nav class="links">
+        <a href="/catalog">Catalog</a>
+        <% if (currentUser && currentUser.rol === 'client') { %>
+            <a href="/my-rentals">Rezervarile mele</a>
+        <% } %>
+        <% if (currentUser && ['angajat', 'admin'].includes(currentUser.rol)) { %>
+            <a href="/cars">Masini</a>
+            <a href="/rentals">Rezervari</a>
+            <a href="/payments">Plati</a>
+        <% } %>
+        <% if (currentUser && currentUser.rol === 'admin') { %>
+            <a href="/categories">Categorii</a>
+            <a href="/extras">Optiuni</a>
+            <a href="/users">Utilizatori</a>
+            <a href="/roles">Roluri</a>
+            <a href="/reports">Rapoarte</a>
+        <% } %>
+    </nav>
+    <div class="user">
         <% if (currentUser) { %>
             <%= currentUser.nume %> (<%= currentUser.rol %>)
             <form method="post" action="/logout" style="display: inline;">
-        <button type="submit">Iesire</button>
-      </form>
+                <button type="submit">Iesire</button>
+            </form>
         <% } else { %>
-            <a href="/login">Autentificare</a> | <a href="/register">Cont nou</a>
+            <a href="/login">Autentificare</a>
+            <a href="/register">Cont nou</a>
         <% } %>
-    </span>
-</nav>
-<hr>
+    </div>
+</header>

@@ -13,7 +13,7 @@ router.param('id', (req, res, next, id) => {
 async function loadCars() {
     const result = await pool.query(
         `SELECT c.id, c.marca, c.model, c.an, c.numar_inmatriculare,
-            c.pret_pe_zi, c.stare, cat.nume AS categorie
+                c.pret_pe_zi, c.stare, c.poza, cat.nume AS categorie
      FROM cars c
      JOIN categories cat ON cat.id = c.category_id
      ORDER BY c.id`

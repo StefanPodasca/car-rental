@@ -2,26 +2,34 @@
 <html lang="ro">
 <head>
     <meta charset="UTF-8">
-    <title>Catalog - Inchirieri auto</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catalog - AutoRent Galati</title>
 </head>
 <body>
 <%- include('../partials/nav') %>
-<h1>Catalog masini</h1>
 
-<form method="get" action="/catalog">
-    <label>De la: <input type="date" name="data_start" value="<%= filters.data_start %>"></label>
-    <label>Pana la: <input type="date" name="data_end" value="<%= filters.data_end %>"></label>
-    <label>Categorie:
-        <select name="category_id">
-            <option value="">Toate</option>
-            <% categories.forEach(function (cat) { %>
-                <option value="<%= cat.id %>" <%= String(filters.category_id) === String(cat.id) ? 'selected' : '' %>><%= cat.nume %></option>
-            <% }); %>
-        </select>
-    </label>
-    <button type="submit">Cauta</button>
-    <a href="/catalog">Sterge filtrele</a>
-</form>
+<section class="hero">
+    <h1>Inchiriaza masina potrivita</h1>
+    <p>Alege perioada si categoria, iar noi iti aratam masinile libere. Preluare si returnare in Galati.</p>
+    <form method="get" action="/catalog" class="filters">
+        <label>De la
+            <input type="date" name="data_start" value="<%= filters.data_start %>">
+        </label>
+        <label>Pana la
+            <input type="date" name="data_end" value="<%= filters.data_end %>">
+        </label>
+        <label>Categorie
+            <select name="category_id">
+                <option value="">Toate</option>
+                <% categories.forEach(function (cat) { %>
+                    <option value="<%= cat.id %>" <%= String(filters.category_id) === String(cat.id) ? 'selected' : '' %>><%= cat.nume %></option>
+                <% }); %>
+            </select>
+        </label>
+        <button type="submit">Cauta</button>
+        <a href="/catalog">Sterge filtrele</a>
+    </form>
+</section>
 
 <% if (error) { %>
     <p style="color: red;"><%= error %></p>
@@ -30,32 +38,26 @@
 <% } %>
 
 <% if (!error && cars.length === 0) { %>
-    <p>Nu exista masini disponibile cu aceste criterii.</p>
+    <p class="empty">Nu exista masini disponibile cu aceste criterii.</p>
 <% } %>
 
-<% if (cars.length > 0) { %>
-    <table border="1" cellpadding="6">
-        <tr>
-            <th>Marca</th><th>Model</th><th>An</th><th>Categorie</th><th>Pret/zi</th>
-            <% if (zile) { %><th>Pret estimat</th><% } %>
-            <th></th>
-        </tr>
-        <% cars.forEach(function (car) { %>
-            <tr>
-                <td><%= car.marca %></td>
-                <td><%= car.model %></td>
-                <td><%= car.an %></td>
-                <td><%= car.categorie %></td>
-                <td><%= car.pret_pe_zi %> lei</td>
-                <% if (zile) { %><td><%= (car.pret_pe_zi * zile).toFixed(2) %> lei</td><% } %>
-                <td>
-                    <% if (!currentUser || currentUser.rol === 'client') { %>
-                        <a href="/my-rentals/new?car_id=<%= car.id %>&data_start=<%= filters.data_start %>&data_end=<%= filters.data_end %>">Rezerva</a>
-                    <% } %>
-                </td>
-            </tr>
-        <% }); %>
-    </table>
-<% } %>
+<div class="grid">
+    <% cars.forEach(function (car) { %>
+        <article class="card">
+            <img src="<%= car.poza || '/img/cars/default.svg' %>" alt="<%= car.marca %> <%= car.model %>" loading="lazy" onerror="this.onerror=null;this.src='/img/cars/default.svg';">            <div class="card-body">
+                <span class="tag"><%= car.categorie %></span>
+                <h3><%= car.marca %> <%= car.model %></h3>
+                <p class="muted"><%= car.an %></p>
+                <p class="price"><%= car.pret_pe_zi %> lei <small>/ zi</small></p>
+                <% if (zile) { %>
+                    <p class="muted">Estimat: <strong><%= (car.pret_pe_zi * zile).toFixed(2) %> lei</strong> pentru <%= zile %> zile</p>
+                <% } %>
+                <% if (!currentUser || currentUser.rol === 'client') { %>
+                    <a class="btn" href="/my-rentals/new?car_id=<%= car.id %>&data_start=<%= filters.data_start %>&data_end=<%= filters.data_end %>">Rezerva</a>
+                <% } %>
+            </div>
+        </article>
+    <% }); %>
+</div>
 </body>
 </html>

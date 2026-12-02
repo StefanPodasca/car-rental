@@ -32,6 +32,7 @@ CREATE TABLE cars (
                       pret_pe_zi NUMERIC(8,2) NOT NULL CHECK (pret_pe_zi > 0),
                       stare VARCHAR(20) NOT NULL DEFAULT 'disponibila'
                           CHECK (stare IN ('disponibila', 'inchiriata', 'service')),
+                      poza VARCHAR(255),
                       category_id INT NOT NULL REFERENCES categories(id) ON DELETE RESTRICT
 );
 
