@@ -42,7 +42,7 @@ Modelul are 8 tabele. Schema completă este în `db/init/01_schema.sql`. În plu
 | `roles` | Rolurile din aplicație | id, nume (unic, nevid) |
 | `users` | Conturile utilizatorilor | id, nume, email (unic), parola_hash, telefon, role_id |
 | `categories` | Categoriile de mașini | id, nume (unic), descriere |
-| `cars` | Parcul auto | id, marcă, model, an, număr înmatriculare (unic), preț pe zi, stare, category_id |
+| `cars` | Parcul auto | id, marcă, model, an, număr înmatriculare (unic), preț pe zi, stare, category_id , preț pe zi, stare, poză (cale către imagine, opțională), category_id |
 | `rentals` | Rezervările / închirierile | id, user_id, car_id, data_start, data_end, stare, preț_total |
 | `payments` | Plățile pentru rezervări | id, rental_id, sumă, metodă, dată |
 | `extras` | Opțiuni suplimentare | id, nume (unic), preț pe zi |
@@ -171,7 +171,7 @@ Toate paginile au în partea de sus un meniu de navigare, care arată doar linku
 ### 7.2 Catalog – `/catalog`
 
 - **Scop:** căutarea mașinilor libere, pentru oricine.
-- **Date afișate:** marcă, model, an, categorie, preț pe zi; după alegerea perioadei, și prețul estimat.
+- **Date afișate:** marcă, model, an, categorie, preț pe zi; după alegerea perioadei, și prețul estimat,cardurile afișează poza mașinii; mașinile fără poză folosesc o imagine implicită
 - **Acțiuni:** filtrare după perioadă și categorie; link „Rezervă” către formularul de rezervare (pentru vizitatori și clienți; vizitatorul este trimis la login).
 - **Validări:** datele trebuie să fie valide, iar data de sfârșit după cea de început. Mașinile în service și cele cu rezervări suprapuse nu sunt afișate.
 - **Acces:** toți.
